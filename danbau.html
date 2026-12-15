@@ -285,6 +285,7 @@
         <a-entity id="spin-rig" rotation="0 0 0" scale="1 1 1">
           <a-gltf-model
             id="drum-3d"
+            src="./danbau.glb"
             position="0 0 0"
             rotation="0 0 0"
             scale="0.012 0.012 0.012">
@@ -300,9 +301,6 @@
   </a-scene>
 
   <script>
-    // Dán link hoặc đường dẫn file .glb của Đàn Bầu vào đây (nếu dùng link Hugging Face thì dùng /resolve/main/...)
-    const GLB_URL = './danbau.glb';
-
     const HOTSPOT_INFO = {
       1: {
         title: 'Cần đàn (vòi đàn)',
@@ -427,15 +425,6 @@
       }
     }
 
-    function applyGlbSource(url) {
-      modelLoaded = false;
-      if (!url) {
-        statusBadge.textContent = 'Chưa cấu hình link file .glb';
-        return;
-      }
-      modelEl.setAttribute('gltf-model', url);
-    }
-
     function resetPoseAndEmerge() {
       emergeProgress = 0;
       isEmerging = false;
@@ -464,7 +453,7 @@
 
     modelEl.addEventListener('model-error', () => {
       modelLoaded = false;
-      statusBadge.textContent = 'Lỗi tải file .glb của Đàn Bầu';
+      statusBadge.textContent = 'Lỗi tải file danbau.glb';
     });
 
     sceneEl.addEventListener('arError', () => {
@@ -610,8 +599,6 @@
       detailCard.style.display = 'none';
       document.querySelectorAll('.hotspot-btn').forEach((b) => b.classList.remove('active'));
     });
-
-    applyGlbSource(GLB_URL);
 
     let lastTime = performance.now();
 
