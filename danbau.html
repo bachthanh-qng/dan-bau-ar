@@ -7,7 +7,7 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -140,12 +140,19 @@
       filter: brightness(0.95);
     }
 
-    /* Nút mở lại hướng dẫn nhỏ gọn ở góc phải trên */
-    #help-btn {
+    /* Cụm nút tiện ích góc phải trên (xếp dọc: ? ở trên, i ở dưới) */
+    .top-actions {
       position: fixed;
       top: 14px;
       right: 14px;
       z-index: 27;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #help-btn {
       width: 34px;
       height: 34px;
       border-radius: 50%;
@@ -161,33 +168,125 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
     }
 
-    /* Nút bật/tắt & phát lại âm thanh đàn bầu */
-    #audio-toggle-btn {
-      position: fixed;
-      left: 14px;
-      bottom: 18px;
-      z-index: 27;
-      display: none;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: 999px;
-      background: rgba(24, 18, 14, 0.86);
+    #help-btn:active {
+      transform: scale(0.94);
+    }
+
+    #info-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: rgba(24, 18, 14, 0.82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(214, 188, 155, 0.48);
-      color: #f5ebe0;
+      border: 1px solid rgba(214, 188, 155, 0.42);
+      color: #e6ccb2;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
+      font-style: italic;
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
     }
 
-    #audio-toggle-btn.playing {
-      border-color: #fbbf24;
-      color: #fde68a;
+    #info-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Hộp thoại thông tin tác giả / bản quyền */
+    #credit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(14, 10, 7, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #credit-overlay.open {
+      display: flex;
+    }
+
+    .credit-modal {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, rgba(38, 28, 21, 0.97), rgba(20, 15, 11, 0.99));
+      border: 1px solid rgba(214, 188, 155, 0.48);
+      border-top: 3px solid #c8a27a;
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      color: #f5ebe0;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .credit-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #e6ccb2;
+      margin: 0 28px 14px 0;
+    }
+
+    .credit-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e7e5e4;
+    }
+
+    .credit-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 235, 224, 0.04);
+      border: 1px solid rgba(214, 188, 155, 0.16);
+    }
+
+    .credit-label {
+      color: #d6bc9b;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .credit-value {
+      text-align: right;
+      color: #fff8f0;
+      font-weight: 500;
+    }
+
+    #credit-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f5ebe0;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     /* Khung góc định vị tinh tế khi đang tìm ảnh mốc */
@@ -297,6 +396,35 @@
       line-height: 1.2;
     }
 
+    /* Chỉ báo nhỏ khi đang phát tiếng đàn bầu */
+    #sound-toast {
+      position: fixed;
+      left: 14px;
+      bottom: 18px;
+      z-index: 26;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(24, 18, 14, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(214, 188, 155, 0.42);
+      color: #f5ebe0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    #sound-toast.playing {
+      border-color: #e6ccb2;
+      background: linear-gradient(145deg, rgba(124, 74, 45, 0.95), rgba(74, 43, 24, 0.96));
+      transform: scale(1.04);
+    }
+
     #hotspot-layer {
       position: fixed;
       inset: 0;
@@ -337,7 +465,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 66px;
+      bottom: 62px;
       z-index: 30;
       display: none;
       background: linear-gradient(180deg, rgba(30, 23, 18, 0.95), rgba(18, 14, 11, 0.97));
@@ -417,21 +545,50 @@
         </li>
         <li class="guide-item">
           <span class="guide-num">4</span>
-          <span>Khi thẻ được nhận diện thành công, mô hình nhạc cụ 3D sẽ xuất hiện. Chạm vào đàn bầu để nghe âm thanh và khám phá cấu tạo.</span>
+          <span>Khi thẻ được nhận diện thành công, mô hình nhạc cụ 3D sẽ xuất hiện. Chạm vào dây đàn để nghe tiếng đàn bầu.</span>
         </li>
       </ol>
       <button id="guide-start-btn" type="button">Bắt đầu trải nghiệm</button>
     </div>
   </div>
 
-  <button id="help-btn" type="button" aria-label="Xem hướng dẫn">?</button>
-  <button id="audio-toggle-btn" type="button" aria-label="Phát hoặc dừng âm thanh đàn bầu">♪ Nghe đàn bầu</button>
+  <!-- Hộp thoại thông tin tác giả & bản quyền -->
+  <div id="credit-overlay" role="dialog" aria-modal="true" aria-labelledby="credit-heading">
+    <div class="credit-modal">
+      <button id="credit-close" type="button" aria-label="Đóng thông tin">✕</button>
+      <h2 id="credit-heading" class="credit-title">Thông tin mô hình</h2>
+      <div class="credit-rows">
+        <div class="credit-row">
+          <span class="credit-label">Nhạc cụ</span>
+          <span class="credit-value">Đàn bầu</span>
+        </div>
+        <div class="credit-row">
+          <span class="credit-label">Người thực hiện</span>
+          <span class="credit-value">TingONha</span>
+        </div>
+        <div class="credit-row">
+          <span class="credit-label">Giấy phép bản quyền</span>
+          <span class="credit-value">CC BY 4.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button id="help-btn" type="button" aria-label="Xem hướng dẫn">?</button>
+    <button id="info-btn" type="button" aria-label="Thông tin bản quyền">i</button>
+  </div>
 
   <div id="status-badge">Đang tìm ảnh mốc...</div>
 
   <header id="instrument-header" aria-label="Tên nhạc cụ">
     <div class="instrument-name">Đàn Bầu</div>
   </header>
+
+  <button id="sound-toast" type="button" aria-label="Phát âm thanh đàn bầu">
+    <span id="sound-icon">♪</span>
+    <span id="sound-label">Chạm dây để nghe (bau.mp3)</span>
+  </button>
 
   <div id="scan-reticle" aria-hidden="true">
     <div class="reticle-box">
@@ -490,8 +647,6 @@
   </a-scene>
 
   <script>
-    const SOUND_URL = './bau.mp3';
-
     const HOTSPOT_INFO = {
       1: {
         title: 'Cần đàn (vòi đàn)',
@@ -519,64 +674,84 @@
     const detailTitle = document.querySelector('#detail-title');
     const detailDesc = document.querySelector('#detail-desc');
     const detailClose = document.querySelector('#detail-close');
-    const audioToggleBtn = document.querySelector('#audio-toggle-btn');
 
-    // Trình phát âm thanh đàn bầu
-    const stringAudio = new Audio(SOUND_URL);
-    stringAudio.preload = 'auto';
+    // Âm thanh đàn bầu (./bau.mp3)
+    const bauAudio = new Audio('./bau.mp3');
+    bauAudio.preload = 'auto';
+    const soundToast = document.querySelector('#sound-toast');
+    const soundLabel = document.querySelector('#sound-label');
+    let soundToastTimer = null;
 
-    function updateAudioBtnUI() {
-      if (!markerVisible) {
-        audioToggleBtn.style.display = 'none';
-        audioToggleBtn.classList.remove('playing');
-        return;
+    function playBauSound() {
+      bauAudio.pause();
+      bauAudio.currentTime = 0;
+      const playPromise = bauAudio.play();
+
+      soundToast.classList.add('playing');
+      soundLabel.textContent = 'Đang phát tiếng đàn bầu...';
+      clearTimeout(soundToastTimer);
+
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          console.warn('Không phát được ./bau.mp3:', err);
+          soundLabel.textContent = 'Không tìm thấy bau.mp3';
+          soundToast.classList.remove('playing');
+        });
       }
-      audioToggleBtn.style.display = 'inline-flex';
-      if (!stringAudio.paused) {
-        audioToggleBtn.classList.add('playing');
-        audioToggleBtn.textContent = '❚❚ Dừng tiếng đàn';
-      } else {
-        audioToggleBtn.classList.remove('playing');
-        audioToggleBtn.textContent = '♪ Nghe đàn bầu';
-      }
+
+      soundToastTimer = setTimeout(() => {
+        soundToast.classList.remove('playing');
+        soundLabel.textContent = 'Chạm dây để nghe (bau.mp3)';
+      }, 2200);
     }
 
-    function playStringSound({ restart = true } = {}) {
-      if (restart) {
-        stringAudio.currentTime = 0;
-      }
-      stringAudio.play().then(() => {
-        updateAudioBtnUI();
-      }).catch((err) => {
-        console.warn('Không phát được âm thanh:', err);
-        statusBadge.textContent = 'Kiểm tra file âm thanh ./bau.mp3';
-      });
-    }
-
-    function stopStringSound() {
-      stringAudio.pause();
-      stringAudio.currentTime = 0;
-      updateAudioBtnUI();
-    }
-
-    stringAudio.addEventListener('ended', updateAudioBtnUI);
-    stringAudio.addEventListener('pause', updateAudioBtnUI);
-    stringAudio.addEventListener('play', updateAudioBtnUI);
-
-    audioToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!stringAudio.paused) {
-        stopStringSound();
-      } else {
-        playStringSound({ restart: true });
-      }
+    bauAudio.addEventListener('ended', () => {
+      clearTimeout(soundToastTimer);
+      soundToast.classList.remove('playing');
+      soundLabel.textContent = 'Chạm dây để nghe (bau.mp3)';
     });
+
+    soundToast.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playBauSound();
+    });
+
+    // Raycaster để phát hiện chạm đúng vào mô hình / dây đàn bầu
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    function hitTestModel(clientX, clientY) {
+      const cam = sceneEl && sceneEl.camera;
+      const meshRoot = modelEl && modelEl.getObject3D('mesh');
+      if (!cam || !meshRoot || !markerVisible) return false;
+
+      pointerNdc.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNdc.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, cam);
+
+      const hits = raycaster.intersectObject(meshRoot, true);
+      if (!hits || hits.length === 0) return false;
+
+      // Ưu tiên nhận diện nếu chạm trúng mesh có tên chứa "string"/"day"/"wire", còn lại vẫn nhận mọi phần của đàn bầu
+      return hits.some((h) => h.object && h.object.visible);
+    }
 
     // Điều khiển màn hình hướng dẫn
     const guideOverlay = document.querySelector('#guide-overlay');
     const guideStartBtn = document.querySelector('#guide-start-btn');
     const helpBtn = document.querySelector('#help-btn');
     let isGuideOpen = true;
+
+    // Điều khiển hộp thoại thông tin tác giả / bản quyền
+    const infoBtn = document.querySelector('#info-btn');
+    const creditOverlay = document.querySelector('#credit-overlay');
+    const creditClose = document.querySelector('#credit-close');
+    let isCreditOpen = false;
+
+    function setCreditOpen(open) {
+      isCreditOpen = open;
+      creditOverlay.classList.toggle('open', open);
+    }
 
     guideStartBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -586,8 +761,27 @@
 
     helpBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      setCreditOpen(false);
       guideOverlay.classList.remove('hidden');
       isGuideOpen = true;
+    });
+
+    infoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      guideOverlay.classList.add('hidden');
+      isGuideOpen = false;
+      setCreditOpen(true);
+    });
+
+    creditClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setCreditOpen(false);
+    });
+
+    creditOverlay.addEventListener('click', (e) => {
+      if (e.target === creditOverlay) {
+        setCreditOpen(false);
+      }
     });
 
     const slots = [1, 2, 3].map((slot) => ({
@@ -625,8 +819,6 @@
     let gestureStartX = 0;
     let gestureStartY = 0;
     let gestureMoved = 0;
-    const TAP_MOVE_THRESHOLD = 10;
-
     const targetQuat = new THREE.Quaternion().copy(initialQuat);
     const currentQuat = new THREE.Quaternion().copy(initialQuat);
     const rotAxisY = new THREE.Vector3(0, 1, 0);
@@ -641,23 +833,6 @@
     let currentZoom = 1.0;
     const MIN_ZOOM = 0.6;
     const MAX_ZOOM = 2.2;
-
-    // Raycaster để phát hiện chạm vào mô hình đàn bầu
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2();
-
-    function hitModelAtClientPoint(clientX, clientY) {
-      const cam = sceneEl && sceneEl.camera;
-      const meshRoot = modelEl && (modelEl.getObject3D('mesh') || modelEl.object3D);
-      if (!cam || !meshRoot || !modelLoaded) return false;
-
-      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
-      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
-
-      raycaster.setFromCamera(pointerNDC, cam);
-      const hits = raycaster.intersectObject(meshRoot, true);
-      return hits.length > 0;
-    }
 
     // Làm mượt pose lên chính emergeRig (không ghi đè targetObj)
     const smoothPos = new THREE.Vector3();
@@ -703,10 +878,9 @@
         if (!modelLoaded) {
           statusBadge.textContent = 'Đã nhận nền — đang tải 3D...';
         } else {
-          statusBadge.textContent = 'Chạm đàn nghe nhạc • Kéo xoay 360°';
+          statusBadge.textContent = 'Chạm dây nghe nhạc • Kéo xoay 360° • Zoom';
         }
       }
-      updateAudioBtnUI();
     }
 
     function resetPoseAndEmerge() {
@@ -758,7 +932,6 @@
       markerVisible = false;
       isDragging = false;
       isPinching = false;
-      stopStringSound();
       resetPoseAndEmerge();
       refreshStatus();
       slots.forEach(({ btnEl }) => {
@@ -784,28 +957,28 @@
       targetQuat.normalize();
     }
 
-    function isUiTarget(target) {
+    function isUiControl(target) {
       return Boolean(
         target.closest('.hotspot-btn') ||
         target.closest('#detail-card') ||
-        target.closest('#help-btn') ||
-        target.closest('#audio-toggle-btn')
+        target.closest('.top-actions') ||
+        target.closest('#credit-overlay') ||
+        target.closest('#sound-toast')
       );
     }
 
     function onTouchStart(e) {
-      if (!markerVisible || isGuideOpen) return;
-      if (isUiTarget(e.target)) return;
+      if (!markerVisible || isGuideOpen || isCreditOpen) return;
+      if (isUiControl(e.target)) return;
 
       if (e.touches.length === 2) {
         isPinching = true;
         isDragging = false;
-        gestureMoved = TAP_MOVE_THRESHOLD + 1;
+        gestureMoved = 999;
         hasUserInteracted = true;
         initialPinchDist = getTouchDistance(e.touches);
       } else if (e.touches.length === 1 && !isPinching) {
         isDragging = true;
-        hasUserInteracted = true;
         lastX = e.touches[0].clientX;
         lastY = e.touches[0].clientY;
         gestureStartX = lastX;
@@ -815,7 +988,7 @@
     }
 
     function onTouchMove(e) {
-      if (!markerVisible || isGuideOpen) return;
+      if (!markerVisible || isGuideOpen || isCreditOpen) return;
 
       if (isPinching && e.touches.length === 2) {
         const dist = getTouchDistance(e.touches);
@@ -829,7 +1002,10 @@
         const y = e.touches[0].clientY;
         const dx = x - lastX;
         const dy = y - lastY;
-        gestureMoved = Math.max(gestureMoved, Math.hypot(x - gestureStartX, y - gestureStartY));
+        gestureMoved += Math.hypot(dx, dy);
+        if (gestureMoved > 6) {
+          hasUserInteracted = true;
+        }
         lastX = x;
         lastY = y;
         applyDragQuaternion(dx, dy);
@@ -837,21 +1013,17 @@
     }
 
     function onTouchEnd(e) {
-      if (!markerVisible || isGuideOpen) return;
-
-      if (!isPinching && isDragging && gestureMoved < TAP_MOVE_THRESHOLD && e.changedTouches.length > 0) {
-        const t = e.changedTouches[0];
-        if (hitModelAtClientPoint(t.clientX, t.clientY)) {
-          playStringSound({ restart: true });
-        }
-      }
-
       if (e.touches.length < 2) {
         isPinching = false;
       }
       if (e.touches.length === 0) {
+        if (isDragging && gestureMoved <= 6 && !isGuideOpen && !isCreditOpen) {
+          if (hitTestModel(gestureStartX, gestureStartY)) {
+            playBauSound();
+          }
+        }
         isDragging = false;
-      } else if (e.touches.length === 1 && !isGuideOpen) {
+      } else if (e.touches.length === 1 && !isGuideOpen && !isCreditOpen) {
         isDragging = true;
         lastX = e.touches[0].clientX;
         lastY = e.touches[0].clientY;
@@ -866,10 +1038,9 @@
     document.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
 
     document.addEventListener('mousedown', (e) => {
-      if (!markerVisible || isGuideOpen || e.button !== 0) return;
-      if (isUiTarget(e.target)) return;
+      if (!markerVisible || isGuideOpen || isCreditOpen || e.button !== 0) return;
+      if (isUiControl(e.target)) return;
       isDragging = true;
-      hasUserInteracted = true;
       lastX = e.clientX;
       lastY = e.clientY;
       gestureStartX = lastX;
@@ -878,26 +1049,29 @@
     }, true);
 
     document.addEventListener('mousemove', (e) => {
-      if (!isDragging || !markerVisible || isGuideOpen) return;
+      if (!isDragging || !markerVisible || isGuideOpen || isCreditOpen) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-      gestureMoved = Math.max(gestureMoved, Math.hypot(e.clientX - gestureStartX, e.clientY - gestureStartY));
+      gestureMoved += Math.hypot(dx, dy);
+      if (gestureMoved > 6) {
+        hasUserInteracted = true;
+      }
       lastX = e.clientX;
       lastY = e.clientY;
       applyDragQuaternion(dx, dy);
     }, true);
 
     document.addEventListener('mouseup', (e) => {
-      if (isDragging && markerVisible && !isGuideOpen && gestureMoved < TAP_MOVE_THRESHOLD) {
-        if (hitModelAtClientPoint(e.clientX, e.clientY)) {
-          playStringSound({ restart: true });
+      if (isDragging && gestureMoved <= 6 && !isGuideOpen && !isCreditOpen) {
+        if (!isUiControl(e.target) && hitTestModel(e.clientX, e.clientY)) {
+          playBauSound();
         }
       }
       isDragging = false;
     }, true);
 
     document.addEventListener('wheel', (e) => {
-      if (!markerVisible || isGuideOpen) return;
+      if (!markerVisible || isGuideOpen || isCreditOpen) return;
       hasUserInteracted = true;
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
       targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom + delta));
