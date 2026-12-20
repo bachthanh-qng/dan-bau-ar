@@ -7,7 +7,7 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -140,20 +140,12 @@
       filter: brightness(0.95);
     }
 
-    /* Cụm nút tiện ích góc phải trên (xếp dọc: ? ở trên, i ở dưới) */
-    .top-actions {
+    /* Nút mở lại hướng dẫn nhỏ gọn ở góc phải trên */
+    #help-btn {
       position: fixed;
       top: 14px;
       right: 14px;
       z-index: 27;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-    }
-
-    /* Nút mở lại hướng dẫn nhỏ gọn ở góc phải trên */
-    #help-btn {
       width: 34px;
       height: 34px;
       border-radius: 50%;
@@ -169,126 +161,33 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-      transition: transform 0.15s ease;
     }
 
-    #help-btn:active {
-      transform: scale(0.94);
-    }
-
-    /* Nút thông tin nhỏ hơn nút ? */
-    #info-btn {
-      width: 27px;
-      height: 27px;
-      border-radius: 50%;
-      background: rgba(24, 18, 14, 0.82);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(214, 188, 155, 0.42);
-      color: #e6ccb2;
-      font-size: 12.5px;
-      font-weight: 700;
-      font-style: italic;
-      font-family: Georgia, "Times New Roman", serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
-      transition: transform 0.15s ease;
-    }
-
-    #info-btn:active {
-      transform: scale(0.94);
-    }
-
-    /* Hộp thoại thông tin tác giả / bản quyền */
-    #credit-overlay {
+    /* Nút bật/tắt & phát lại âm thanh đàn bầu */
+    #audio-toggle-btn {
       position: fixed;
-      inset: 0;
-      z-index: 110;
-      background: rgba(14, 10, 7, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      left: 14px;
+      bottom: 18px;
+      z-index: 27;
       display: none;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    #credit-overlay.open {
-      display: flex;
-    }
-
-    .credit-modal {
-      position: relative;
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(180deg, rgba(38, 28, 21, 0.97), rgba(20, 15, 11, 0.99));
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(24, 18, 14, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(214, 188, 155, 0.48);
-      border-top: 3px solid #c8a27a;
-      border-radius: 20px;
-      padding: 20px 18px 18px;
       color: #f5ebe0;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .credit-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #e6ccb2;
-      margin: 0 28px 14px 0;
-    }
-
-    .credit-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: #e7e5e4;
-    }
-
-    .credit-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(245, 235, 224, 0.04);
-      border: 1px solid rgba(214, 188, 155, 0.16);
-    }
-
-    .credit-label {
-      color: #d6bc9b;
+      font-size: 12.5px;
       font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .credit-value {
-      text-align: right;
-      color: #fff8f0;
-      font-weight: 500;
-    }
-
-    #credit-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f5ebe0;
-      font-size: 14px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    #audio-toggle-btn.playing {
+      border-color: #fbbf24;
+      color: #fde68a;
     }
 
     /* Khung góc định vị tinh tế khi đang tìm ảnh mốc */
@@ -438,7 +337,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 18px;
+      bottom: 66px;
       z-index: 30;
       display: none;
       background: linear-gradient(180deg, rgba(30, 23, 18, 0.95), rgba(18, 14, 11, 0.97));
@@ -518,39 +417,15 @@
         </li>
         <li class="guide-item">
           <span class="guide-num">4</span>
-          <span>Khi thẻ được nhận diện thành công, mô hình nhạc cụ 3D sẽ xuất hiện, cho phép bạn khám phá hình dáng và cấu tạo của nhạc cụ.</span>
+          <span>Khi thẻ được nhận diện thành công, mô hình nhạc cụ 3D sẽ xuất hiện. Chạm vào đàn bầu để nghe âm thanh và khám phá cấu tạo.</span>
         </li>
       </ol>
       <button id="guide-start-btn" type="button">Bắt đầu trải nghiệm</button>
     </div>
   </div>
 
-  <!-- Hộp thoại thông tin tác giả & bản quyền -->
-  <div id="credit-overlay" role="dialog" aria-modal="true" aria-labelledby="credit-heading">
-    <div class="credit-modal">
-      <button id="credit-close" type="button" aria-label="Đóng thông tin">✕</button>
-      <h2 id="credit-heading" class="credit-title">Thông tin mô hình</h2>
-      <div class="credit-rows">
-        <div class="credit-row">
-          <span class="credit-label">Nhạc cụ</span>
-          <span class="credit-value">Đàn bầu</span>
-        </div>
-        <div class="credit-row">
-          <span class="credit-label">Người thực hiện</span>
-          <span class="credit-value">TingONha</span>
-        </div>
-        <div class="credit-row">
-          <span class="credit-label">Giấy phép bản quyền</span>
-          <span class="credit-value">CC BY 4.0</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="top-actions">
-    <button id="help-btn" type="button" aria-label="Xem hướng dẫn">?</button>
-    <button id="info-btn" type="button" aria-label="Thông tin bản quyền">i</button>
-  </div>
+  <button id="help-btn" type="button" aria-label="Xem hướng dẫn">?</button>
+  <button id="audio-toggle-btn" type="button" aria-label="Phát hoặc dừng âm thanh đàn bầu">♪ Nghe đàn bầu</button>
 
   <div id="status-badge">Đang tìm ảnh mốc...</div>
 
@@ -615,6 +490,8 @@
   </a-scene>
 
   <script>
+    const SOUND_URL = './bau.mp3';
+
     const HOTSPOT_INFO = {
       1: {
         title: 'Cần đàn (vòi đàn)',
@@ -642,23 +519,64 @@
     const detailTitle = document.querySelector('#detail-title');
     const detailDesc = document.querySelector('#detail-desc');
     const detailClose = document.querySelector('#detail-close');
+    const audioToggleBtn = document.querySelector('#audio-toggle-btn');
+
+    // Trình phát âm thanh đàn bầu
+    const stringAudio = new Audio(SOUND_URL);
+    stringAudio.preload = 'auto';
+
+    function updateAudioBtnUI() {
+      if (!markerVisible) {
+        audioToggleBtn.style.display = 'none';
+        audioToggleBtn.classList.remove('playing');
+        return;
+      }
+      audioToggleBtn.style.display = 'inline-flex';
+      if (!stringAudio.paused) {
+        audioToggleBtn.classList.add('playing');
+        audioToggleBtn.textContent = '❚❚ Dừng tiếng đàn';
+      } else {
+        audioToggleBtn.classList.remove('playing');
+        audioToggleBtn.textContent = '♪ Nghe đàn bầu';
+      }
+    }
+
+    function playStringSound({ restart = true } = {}) {
+      if (restart) {
+        stringAudio.currentTime = 0;
+      }
+      stringAudio.play().then(() => {
+        updateAudioBtnUI();
+      }).catch((err) => {
+        console.warn('Không phát được âm thanh:', err);
+        statusBadge.textContent = 'Kiểm tra file âm thanh ./bau.mp3';
+      });
+    }
+
+    function stopStringSound() {
+      stringAudio.pause();
+      stringAudio.currentTime = 0;
+      updateAudioBtnUI();
+    }
+
+    stringAudio.addEventListener('ended', updateAudioBtnUI);
+    stringAudio.addEventListener('pause', updateAudioBtnUI);
+    stringAudio.addEventListener('play', updateAudioBtnUI);
+
+    audioToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!stringAudio.paused) {
+        stopStringSound();
+      } else {
+        playStringSound({ restart: true });
+      }
+    });
 
     // Điều khiển màn hình hướng dẫn
     const guideOverlay = document.querySelector('#guide-overlay');
     const guideStartBtn = document.querySelector('#guide-start-btn');
     const helpBtn = document.querySelector('#help-btn');
     let isGuideOpen = true;
-
-    // Điều khiển hộp thoại thông tin tác giả / bản quyền
-    const infoBtn = document.querySelector('#info-btn');
-    const creditOverlay = document.querySelector('#credit-overlay');
-    const creditClose = document.querySelector('#credit-close');
-    let isCreditOpen = false;
-
-    function setCreditOpen(open) {
-      isCreditOpen = open;
-      creditOverlay.classList.toggle('open', open);
-    }
 
     guideStartBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -668,27 +586,8 @@
 
     helpBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setCreditOpen(false);
       guideOverlay.classList.remove('hidden');
       isGuideOpen = true;
-    });
-
-    infoBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      guideOverlay.classList.add('hidden');
-      isGuideOpen = false;
-      setCreditOpen(true);
-    });
-
-    creditClose.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setCreditOpen(false);
-    });
-
-    creditOverlay.addEventListener('click', (e) => {
-      if (e.target === creditOverlay) {
-        setCreditOpen(false);
-      }
     });
 
     const slots = [1, 2, 3].map((slot) => ({
@@ -723,6 +622,11 @@
     let hasUserInteracted = false;
     let lastX = 0;
     let lastY = 0;
+    let gestureStartX = 0;
+    let gestureStartY = 0;
+    let gestureMoved = 0;
+    const TAP_MOVE_THRESHOLD = 10;
+
     const targetQuat = new THREE.Quaternion().copy(initialQuat);
     const currentQuat = new THREE.Quaternion().copy(initialQuat);
     const rotAxisY = new THREE.Vector3(0, 1, 0);
@@ -737,6 +641,23 @@
     let currentZoom = 1.0;
     const MIN_ZOOM = 0.6;
     const MAX_ZOOM = 2.2;
+
+    // Raycaster để phát hiện chạm vào mô hình đàn bầu
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function hitModelAtClientPoint(clientX, clientY) {
+      const cam = sceneEl && sceneEl.camera;
+      const meshRoot = modelEl && (modelEl.getObject3D('mesh') || modelEl.object3D);
+      if (!cam || !meshRoot || !modelLoaded) return false;
+
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, cam);
+      const hits = raycaster.intersectObject(meshRoot, true);
+      return hits.length > 0;
+    }
 
     // Làm mượt pose lên chính emergeRig (không ghi đè targetObj)
     const smoothPos = new THREE.Vector3();
@@ -782,9 +703,10 @@
         if (!modelLoaded) {
           statusBadge.textContent = 'Đã nhận nền — đang tải 3D...';
         } else {
-          statusBadge.textContent = 'Kéo 1 ngón xoay 360° • Chụm 2 ngón zoom';
+          statusBadge.textContent = 'Chạm đàn nghe nhạc • Kéo xoay 360°';
         }
       }
+      updateAudioBtnUI();
     }
 
     function resetPoseAndEmerge() {
@@ -836,6 +758,7 @@
       markerVisible = false;
       isDragging = false;
       isPinching = false;
+      stopStringSound();
       resetPoseAndEmerge();
       refreshStatus();
       slots.forEach(({ btnEl }) => {
@@ -861,22 +784,23 @@
       targetQuat.normalize();
     }
 
-    function isUiControl(target) {
+    function isUiTarget(target) {
       return Boolean(
         target.closest('.hotspot-btn') ||
         target.closest('#detail-card') ||
-        target.closest('.top-actions') ||
-        target.closest('#credit-overlay')
+        target.closest('#help-btn') ||
+        target.closest('#audio-toggle-btn')
       );
     }
 
     function onTouchStart(e) {
-      if (!markerVisible || isGuideOpen || isCreditOpen) return;
-      if (isUiControl(e.target)) return;
+      if (!markerVisible || isGuideOpen) return;
+      if (isUiTarget(e.target)) return;
 
       if (e.touches.length === 2) {
         isPinching = true;
         isDragging = false;
+        gestureMoved = TAP_MOVE_THRESHOLD + 1;
         hasUserInteracted = true;
         initialPinchDist = getTouchDistance(e.touches);
       } else if (e.touches.length === 1 && !isPinching) {
@@ -884,11 +808,14 @@
         hasUserInteracted = true;
         lastX = e.touches[0].clientX;
         lastY = e.touches[0].clientY;
+        gestureStartX = lastX;
+        gestureStartY = lastY;
+        gestureMoved = 0;
       }
     }
 
     function onTouchMove(e) {
-      if (!markerVisible || isGuideOpen || isCreditOpen) return;
+      if (!markerVisible || isGuideOpen) return;
 
       if (isPinching && e.touches.length === 2) {
         const dist = getTouchDistance(e.touches);
@@ -902,6 +829,7 @@
         const y = e.touches[0].clientY;
         const dx = x - lastX;
         const dy = y - lastY;
+        gestureMoved = Math.max(gestureMoved, Math.hypot(x - gestureStartX, y - gestureStartY));
         lastX = x;
         lastY = y;
         applyDragQuaternion(dx, dy);
@@ -909,15 +837,27 @@
     }
 
     function onTouchEnd(e) {
+      if (!markerVisible || isGuideOpen) return;
+
+      if (!isPinching && isDragging && gestureMoved < TAP_MOVE_THRESHOLD && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        if (hitModelAtClientPoint(t.clientX, t.clientY)) {
+          playStringSound({ restart: true });
+        }
+      }
+
       if (e.touches.length < 2) {
         isPinching = false;
       }
       if (e.touches.length === 0) {
         isDragging = false;
-      } else if (e.touches.length === 1 && !isGuideOpen && !isCreditOpen) {
+      } else if (e.touches.length === 1 && !isGuideOpen) {
         isDragging = true;
         lastX = e.touches[0].clientX;
         lastY = e.touches[0].clientY;
+        gestureStartX = lastX;
+        gestureStartY = lastY;
+        gestureMoved = 0;
       }
     }
 
@@ -926,29 +866,38 @@
     document.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
 
     document.addEventListener('mousedown', (e) => {
-      if (!markerVisible || isGuideOpen || isCreditOpen || e.button !== 0) return;
-      if (isUiControl(e.target)) return;
+      if (!markerVisible || isGuideOpen || e.button !== 0) return;
+      if (isUiTarget(e.target)) return;
       isDragging = true;
       hasUserInteracted = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      gestureStartX = lastX;
+      gestureStartY = lastY;
+      gestureMoved = 0;
     }, true);
 
     document.addEventListener('mousemove', (e) => {
-      if (!isDragging || !markerVisible || isGuideOpen || isCreditOpen) return;
+      if (!isDragging || !markerVisible || isGuideOpen) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
+      gestureMoved = Math.max(gestureMoved, Math.hypot(e.clientX - gestureStartX, e.clientY - gestureStartY));
       lastX = e.clientX;
       lastY = e.clientY;
       applyDragQuaternion(dx, dy);
     }, true);
 
-    document.addEventListener('mouseup', () => {
+    document.addEventListener('mouseup', (e) => {
+      if (isDragging && markerVisible && !isGuideOpen && gestureMoved < TAP_MOVE_THRESHOLD) {
+        if (hitModelAtClientPoint(e.clientX, e.clientY)) {
+          playStringSound({ restart: true });
+        }
+      }
       isDragging = false;
     }, true);
 
     document.addEventListener('wheel', (e) => {
-      if (!markerVisible || isGuideOpen || isCreditOpen) return;
+      if (!markerVisible || isGuideOpen) return;
       hasUserInteracted = true;
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
       targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom + delta));
