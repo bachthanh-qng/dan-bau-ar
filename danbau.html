@@ -587,7 +587,7 @@
 
   <button id="sound-toast" type="button" aria-label="Phát âm thanh đàn bầu">
     <span id="sound-icon">♪</span>
-    <span id="sound-label">Chạm dây để nghe (bau.mp3)</span>
+    <span id="sound-label">Chạm dây để nghe</span>
   </button>
 
   <div id="scan-reticle" aria-hidden="true">
@@ -693,22 +693,22 @@
 
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch((err) => {
-          console.warn('Không phát được ./bau.mp3:', err);
-          soundLabel.textContent = 'Không tìm thấy bau.mp3';
+          console.warn('Không phát được âm thanh đàn bầu:', err);
+          soundLabel.textContent = 'Không phát được âm thanh';
           soundToast.classList.remove('playing');
         });
       }
 
       soundToastTimer = setTimeout(() => {
         soundToast.classList.remove('playing');
-        soundLabel.textContent = 'Chạm dây để nghe (bau.mp3)';
+        soundLabel.textContent = 'Chạm dây để nghe';
       }, 2200);
     }
 
     bauAudio.addEventListener('ended', () => {
       clearTimeout(soundToastTimer);
       soundToast.classList.remove('playing');
-      soundLabel.textContent = 'Chạm dây để nghe (bau.mp3)';
+      soundLabel.textContent = 'Chạm dây để nghe';
     });
 
     soundToast.addEventListener('click', (e) => {
@@ -1183,3 +1183,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]
